@@ -151,7 +151,19 @@ public class WorkerThreadPoolTest
             assertFalse(pool.isPaused(),
                         "Pool is still registering as paused after resume.");
 
-            Thread.sleep(100L);
+            // Poll to a deadline rather than allowing a fixed 100ms for
+            // the resumed worker to be scheduled and run. Unlike the
+            // sleeps above -- which confirm that nothing has happened, and
+            // are only strengthened by waiting longer -- this one waits
+            // for work to COMPLETE, so a fixed budget can expire before a
+            // contended runner ever schedules the thread.
+            long deadline = System.currentTimeMillis() + 60000L;
+            while (System.currentTimeMillis() < deadline) {
+                synchronized (completed) {
+                    if (completed[0]) break;
+                }
+                Thread.sleep(50L);
+            }
 
             synchronized (completed) {
                 assertTrue(completed[0],
