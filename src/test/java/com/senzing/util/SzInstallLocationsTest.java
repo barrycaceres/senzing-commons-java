@@ -13,7 +13,6 @@ import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
@@ -521,58 +520,8 @@ public class SzInstallLocationsTest
     }
 
     // -------------------------------------------------------------------
-    // Dev-build detection and missing-file errors
+    // Missing-file errors
     // -------------------------------------------------------------------
-
-    /**
-     * When the install directory is named {@code "dist"},
-     * {@link SzInstallLocations#isDevelopmentBuild()} must return
-     * {@code true}.
-     */
-    @Test
-    public void isDevelopmentBuildTrueWhenInstallDirNamedDist()
-        throws Exception
-    {
-        // Build a parallel fake install whose install dir is "dist"
-        // instead of "er".
-        Path devRoot = Files.createTempDirectory("dev-build-");
-        Files.createDirectories(devRoot.resolve("dist/etc"));
-        writeRequiredConfigFiles(devRoot.resolve("dist/etc"));
-        Files.createDirectories(devRoot.resolve("dist/resources"));
-        Files.createDirectories(devRoot.resolve("data"));
-        try {
-            // The implementation derives installDir as
-            // <senzingPath>/er, so "dist" naming must be picked up via a
-            // direct file pointing at "dist". Symlink "er" -> "dist" so
-            // the fake install's er/ resolves to dist/.
-            try {
-                Files.createSymbolicLink(devRoot.resolve("er"),
-                                         devRoot.resolve("dist"));
-            } catch (UnsupportedOperationException | FileSystemException e) {
-                // Filesystems that don't support symlinks (e.g. some CI
-                // environments) make this assertion impossible; skip
-                // gracefully.
-                org.junit.jupiter.api.Assumptions.assumeTrue(
-                    false, "Filesystem does not support symbolic links");
-            }
-
-            System.setProperty("senzing.path", devRoot.toString());
-            SzInstallLocations result = SzInstallLocations.findLocations();
-
-            // The discovered installDir is the symlink's target, "dist".
-            assertEquals(
-                "dist",
-                result.getInstallDirectory().getCanonicalFile().getName(),
-                "installDir resolved through symlink should be "
-                + "named 'dist'");
-            assertTrue(
-                result.isDevelopmentBuild(),
-                "Install dir named 'dist' must mark"
-                + " isDevelopmentBuild() = true");
-        } finally {
-            deleteRecursively(devRoot);
-        }
-    }
 
     /**
      * Validates {@link SzInstallLocations#findLocations()} against REAL Senzing

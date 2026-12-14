@@ -709,4 +709,70 @@ public class ZipUtilitiesTest
         }
         return sb.toString().getBytes(StandardCharsets.UTF_8);
     }
+
+    /**
+     * Verifies that entry names in a ZIP written from a nested directory use
+     * forward slashes, never the platform separator.
+     *
+     * <p>The ZIP format requires {@code /} in entry names on every platform.
+     * {@link ZipUtilities} normalizes the separator only when it differs,
+     * so this is a no-op on Linux and macOS and only does real work on
+     * Windows -- which is also the only place it can fail. The assertion is
+     * written to hold everywhere rather than being skipped off Windows, so
+     * the test states the format's contract rather than one platform's
+     * behavior.</p>
+     *
+     * <p>The defect this guards against discarded the result of {@code
+     * String.replace}, which is immutable, so archives written on Windows
+     * kept backslashes in their entry names and were misread by other
+     * tools. It survived because no CI platform executed that branch.</p>
+     */
+    @Test
+    public void zipEntryNamesAlwaysUseForwardSlashes()
+        throws Exception
+    {
+        File root = Files.createTempDirectory("zip-sep-").toFile();
+        root.deleteOnExit();
+        try {
+            // nested deeply enough that an un-normalized separator must
+            // appear inside an entry name, not merely at its start
+            File nested = new File(root, "alpha/beta/gamma");
+            assertTrue(nested.mkdirs(),
+                       "Could not create nested directories: " + nested);
+
+            Files.write(new File(nested, "leaf.txt").toPath(),
+                        repeatedTextBytes());
+            Files.write(new File(root, "top.txt").toPath(),
+                        repeatedTextBytes());
+
+            File zipFile = new File(root.getParentFile(),
+                                    root.getName() + ".zip");
+            zipFile.deleteOnExit();
+            ZipUtilities.zip(root, zipFile);
+
+            int nestedEntries = 0;
+            try (ZipInputStream zis = new ZipInputStream(
+                     new FileInputStream(zipFile)))
+            {
+                for (ZipEntry entry = zis.getNextEntry();
+                     entry != null;
+                     entry = zis.getNextEntry())
+                {
+                    String name = entry.getName();
+                    assertFalse(
+                        name.indexOf('\\') >= 0,
+                        "ZIP entry names must use '/' on every platform, "
+                        + "but this one carries a backslash: " + name);
+                    if (name.indexOf('/') >= 0) nestedEntries++;
+                }
+            }
+
+            assertTrue(
+                nestedEntries > 0,
+                "No nested entry was written, so this test could not have "
+                + "detected a separator that was left unnormalized");
+        } finally {
+            IOUtilities.recursiveDeleteDirectory(root);
+        }
+    }
 }
