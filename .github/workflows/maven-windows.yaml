@@ -1,0 +1,64 @@
+name: maven windows
+
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "15 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  # No Senzing installed, for the same reason as the linux job: an install
+  # puts the real config directory where SzInstallLocations prefers it, and
+  # the fixture tests then discover it instead of their own.
+  #
+  # This leg exists because SzInstallLocations switches on the OS family and
+  # resolves different default paths per branch. Linux-only CI never executes
+  # the WINDOWS branch at all.
+  maven-windows:
+    permissions:
+      contents: read
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        java-distribution: ["temurin"]
+        java-version: ["17", "21"]
+
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          # -Pcheckstyle reads its config from the .java-coding-standards
+          # submodule, so the checkout has to fetch submodules.
+          submodules: recursive
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: ${{ matrix.java-version }}
+          distribution: ${{ matrix.java-distribution }}
+          cache: maven
+
+      # The profile list is quoted because this step runs under pwsh, where a
+      # comma is an array operator rather than part of the token. Do not
+      # "simplify" this line back to match the linux and darwin siblings.
+      - name: Build with Maven
+        run: |
+          mvn clean install "-Pcheckstyle,jacoco,spotbugs" -B "-Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn"
+
+      - name: Notify Slack on failure
+        if: (failure() || cancelled()) && (github.ref_name == github.event.repository.default_branch || github.event_name == 'schedule')
+        uses: senzing-factory/build-resources/slack-failure-notification@v4
+        with:
+          job-status: ${{ job.status }}
+          slack-channel: ${{ secrets.SLACK_CHANNEL }}
+          slack-bot-token: ${{ secrets.SLACK_BOT_TOKEN }}
+          additional-info: "Java: ${{ matrix.java-version }}"

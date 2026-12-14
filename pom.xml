@@ -4,7 +4,7 @@
   <groupId>com.senzing</groupId>
   <artifactId>senzing-commons</artifactId>
   <packaging>jar</packaging>
-  <version>4.0.4</version>
+  <version>4.0.6</version>
   <name>Senzing Commons</name>
   <description>Utility classes and functions common to multiple Senzing projects.</description>
   <url>http://github.com/senzing-garage/senzing-commons-java</url>
@@ -77,22 +77,34 @@
     <dependency>
       <groupId>io.zonky.test</groupId>
       <artifactId>embedded-postgres</artifactId>
-      <version>2.2.2</version>
+      <version>2.2.3</version>
       <scope>test</scope>
     </dependency>
     <!-- ARM64 binaries for Zonky embedded-postgres (not included as transitive dependencies) -->
     <dependency>
       <groupId>io.zonky.test.postgres</groupId>
       <artifactId>embedded-postgres-binaries-darwin-arm64v8</artifactId>
-      <version>18.7.0</version>
+      <version>19.0.0</version>
       <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>io.zonky.test.postgres</groupId>
       <artifactId>embedded-postgres-binaries-linux-arm64v8</artifactId>
-      <version>18.7.0</version>
+      <version>19.0.0</version>
       <scope>test</scope>
     </dependency>
+    <!-- Test-only. Registered ahead of SunJCE by one test, to prove that
+         TemporaryDataCache verifies a part's authentication tag no matter
+         which provider serves AES/GCM/NoPadding. BouncyCastle's GCM releases
+         plaintext from update() and checks the tag in doFinal(), which is
+         exactly the behavior a streaming decrypt would be caught out by. -->
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>1.87</version>
+      <scope>test</scope>
+    </dependency>
+
     <!-- Used programmatically (not via @ExtendWith) for env-var stubbing
          in CommandLineUtilities tests and System.err/System.out capture
          in tests that exercise expected-error paths. -->
