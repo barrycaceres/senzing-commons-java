@@ -9,7 +9,11 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 import uk.org.webcompere.systemstubs.stream.SystemErr;
 import uk.org.webcompere.systemstubs.stream.SystemOut;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import javax.crypto.AEADBadTagException;
+import javax.crypto.Cipher;
+import java.security.Provider;
+import java.security.Security;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -983,6 +987,102 @@ public class TemporaryDataCacheExtraTest
             }
         } finally {
             cache.delete();
+        }
+    }
+
+    /**
+     * Verifies that a tampered part fails even when the registered security
+     * provider streams AEAD output -- that is, when it releases plaintext
+     * from {@code update} and only checks the authentication tag at {@code
+     * doFinal}.
+     *
+     * <p>This is the test for the property the 4.0.6 rework exists to
+     * provide, and it cannot be written without a second provider.
+     * {@link TemporaryDataCache} reads only as far as a part's recorded
+     * length, so a streaming decrypt would never reach {@code doFinal} and
+     * the tag would never be checked: a tampered part would be handed to
+     * the caller intact. SunJCE happens to buffer the whole message and so
+     * hides this entirely, which means every other test in this class
+     * passes just as well against a streaming implementation. Decrypting
+     * each part in a single {@code doFinal} is what makes verification a
+     * property of the class rather than of the installed provider, and
+     * BouncyCastle is what demonstrates the difference.</p>
+     *
+     * <p>Provider order is JVM-wide, so this runs in the same thread and
+     * holds a resource lock, and removes the provider again afterwards.</p>
+     */
+    @Test
+    @Execution(ExecutionMode.SAME_THREAD)
+    @ResourceLock("java.security.Security.providers")
+    public void tamperedPartFailsUnderAStreamingProvider()
+        throws Exception
+    {
+        Provider streaming = new BouncyCastleProvider();
+        Security.insertProviderAt(streaming, 1);
+        try {
+            // Without this the test would silently fall back to SunJCE and
+            // assert nothing the other tests do not already cover.
+            assertEquals(
+                streaming.getName(),
+                Cipher.getInstance("AES/GCM/NoPadding")
+                      .getProvider().getName(),
+                "The streaming provider must be the one serving GCM, "
+                + "otherwise this test proves nothing");
+
+            byte[] data = new byte[512 * 1024];
+            new java.util.Random(20261218L).nextBytes(data);
+
+            File directory
+                = Files.createTempDirectory("tdc-provider-").toFile();
+            directory.deleteOnExit();
+
+            TemporaryDataCache cache = new TemporaryDataCache(
+                new ByteArrayInputStream(data), directory, "ProviderTest-");
+            try {
+                try (InputStream is = cache.getInputStream()) {
+                    assertArrayEquals(
+                        data,
+                        is.readAllBytes(),
+                        "The cache must round-trip its data under this "
+                        + "provider before the tampering case means "
+                        + "anything");
+                }
+
+                // corrupt the SECOND part, leaving the first intact
+                File target = onlyPart(directory, "-1.dat");
+                byte[] bytes = Files.readAllBytes(target.toPath());
+                bytes[bytes.length - 24] ^= 0x01;
+                Files.write(target.toPath(), bytes);
+
+                long released = 0L;
+                IOException failure = null;
+                try (InputStream is = cache.getInputStream()) {
+                    for (int b = is.read(); b >= 0; b = is.read()) {
+                        released++;
+                    }
+                } catch (IOException e) {
+                    failure = e;
+                }
+
+                assertNotNull(
+                    failure,
+                    "A tampered part was served in full under a streaming "
+                    + "provider: the authentication tag was never checked, "
+                    + "after " + released + " bytes");
+                assertEquals(
+                    1024L,
+                    released,
+                    "Only the intact 1 KiB first part may reach the "
+                    + "caller, but " + released + " bytes were released");
+                assertTrue(
+                    hasTagFailure(failure),
+                    "Expected a tag verification failure, but was: "
+                    + failure);
+            } finally {
+                cache.delete();
+            }
+        } finally {
+            Security.removeProvider(streaming.getName());
         }
     }
 }

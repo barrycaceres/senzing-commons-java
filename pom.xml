@@ -93,6 +93,18 @@
       <version>19.0.0</version>
       <scope>test</scope>
     </dependency>
+    <!-- Test-only. Registered ahead of SunJCE by one test, to prove that
+         TemporaryDataCache verifies a part's authentication tag no matter
+         which provider serves AES/GCM/NoPadding. BouncyCastle's GCM releases
+         plaintext from update() and checks the tag in doFinal(), which is
+         exactly the behavior a streaming decrypt would be caught out by. -->
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcprov-jdk18on</artifactId>
+      <version>1.87</version>
+      <scope>test</scope>
+    </dependency>
+
     <!-- Used programmatically (not via @ExtendWith) for env-var stubbing
          in CommandLineUtilities tests and System.err/System.out capture
          in tests that exercise expected-error paths. -->

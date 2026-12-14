@@ -127,6 +127,13 @@ process lifetime and never shared between versions.
 
   [#274](https://github.com/senzing-garage/senzing-commons-java/issues/274).
 
+- `org.bouncycastle:bcprov-jdk18on` 1.87 added at **test scope**, so it does
+  not propagate to consumers. One test registers it ahead of SunJCE to prove
+  that a tampered part fails its authentication tag even when the provider
+  serving GCM releases plaintext from `update` rather than buffering the
+  message. That property cannot be tested with SunJCE alone, which buffers
+  and so hides the difference entirely.
+
 - Test dependency bumps. These do **not** propagate to consumers — recorded
   for `pom.xml` auditability. Net deltas since 4.0.5:
 
