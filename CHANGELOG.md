@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [4.0.6] - 2026-12-11
 
 Security hardening in `TemporaryDataCache`, plus two defects that spotbugs
-surfaced in `ZipUtilities` and `JsonUtilities`. SemVer PATCH: no public API
-change. The on-disk layout of the temporary part files changes, which is
-invisible to callers — the files are written and read within a single
-process lifetime and never shared between versions.
+surfaced in `ZipUtilities` and `JsonUtilities`. SemVer PATCH: nothing that
+forms part of the API changes. Two `main` methods are removed — see
+**Removed** below for why they are not part of it. The on-disk layout of the
+temporary part files changes, which is invisible to callers — the files are
+written and read within a single process lifetime and never shared between
+versions.
 
 ### Fixed
 
@@ -144,6 +146,28 @@ process lifetime and never shared between versions.
     18.7.0 → 19.0.0.
 
   No runtime dependency changed in this release.
+
+### Removed
+
+- `RecordReader.main` and `ZipUtilities.main`, two manual test drivers.
+
+  Both printed diagnostics to stdout for a developer running the class
+  from a command line, and neither is part of the API this library
+  offers: nothing in the library calls them, they are not referenced by
+  any documentation, and the only callers were tests written to drive
+  them. They are `public static void main` only because that is the
+  signature the JVM requires of an entry point, not because they were
+  ever intended for callers to invoke.
+
+  They are removed rather than kept because each carried findings that
+  would otherwise have to be suppressed — reading a path supplied on the
+  command line, and decoding a file in the platform's default charset.
+  Suppressing those would mean asserting a risk is acceptable in code
+  that serves no purpose in a published artifact.
+
+  A caller who somehow depends on either can invoke the underlying
+  methods directly: `RecordReader.readRecord()`, and `ZipUtilities.zip` /
+  `ZipUtilities.unzip`.
 
 ## [4.0.5] - 2026-12-10
 
