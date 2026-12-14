@@ -548,6 +548,19 @@ public class SzInstallLocationsTest
             try {
                 Files.createSymbolicLink(devRoot.resolve("er"),
                                          devRoot.resolve("dist"));
+
+                // Creating the link is not enough: this test needs the
+                // link to be RESOLVED by canonicalization, because that is
+                // the only way installDir -- always constructed as
+                // <senzingPath>/er -- can ever report a name of "dist".
+                // Windows creates the link but does not resolve it that
+                // way, so the scenario cannot be built there at all.
+                File linked = devRoot.resolve("er").toFile();
+                org.junit.jupiter.api.Assumptions.assumeTrue(
+                    "dist".equals(linked.getCanonicalFile().getName()),
+                    "Filesystem does not resolve symbolic links through "
+                    + "canonicalization, so a development-build layout "
+                    + "cannot be constructed here");
             } catch (UnsupportedOperationException | FileSystemException e) {
                 // Filesystems that don't support symlinks (e.g. some CI
                 // environments) make this assertion impossible; skip
