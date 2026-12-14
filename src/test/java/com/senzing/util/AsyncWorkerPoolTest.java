@@ -145,11 +145,22 @@ public class AsyncWorkerPoolTest
             "Pool is not busy, but should be: " + tasks
             + " tasks / " + poolSize
             + " threads");
-        try {
-            Thread.sleep(tasks * 200L);
-        } catch (InterruptedException ignore) {
-            // do nothing
+        // Poll to a generous deadline rather than sleeping a fixed
+        // interval. Each task sleeps only 100ms, but a contended CI runner
+        // can delay when those tasks are SCHEDULED, which no fixed budget
+        // accounts for -- observed failing on the windows leg with 2 tasks
+        // across 5 threads while the same commit passed on every other leg.
+        // The assertion below is unchanged, so a pool that genuinely stays
+        // busy still fails; it just no longer fails for being slow to start.
+        long deadline = System.currentTimeMillis() + 60000L;
+        while (pool.isBusy() && System.currentTimeMillis() < deadline) {
+            try {
+                Thread.sleep(50L);
+            } catch (InterruptedException ignore) {
+                // do nothing
+            }
         }
+
         assertFalse(
             pool.isBusy(),
             "Pool is busy, but should not be: " + tasks
