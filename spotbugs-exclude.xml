@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SpotBugs exclusions.
+
+  Only findings that are correct about the code but wrong about the risk
+  belong here. A finding that describes a real defect gets fixed instead.
+  Each entry records why the risk does not apply, so a later reader can
+  re-evaluate it rather than inherit it.
+-->
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+
+  <!--
+    ensureSenzingSQLiteSchema() executes DDL read from a schema file that
+    the CALLER supplies. DDL cannot be parameterized, because there is no
+    bind variable for a table definition, so the statement is necessarily
+    built as text. The trust boundary is the schema file itself, which is
+    the caller's own input rather than an end user's, and the method
+    refuses to proceed when a table it would create already exists.
+  -->
+  <Match>
+    <Class name="com.senzing.util.SzUtilities"/>
+    <Method name="ensureSenzingSQLiteSchema"/>
+    <Bug pattern="SQL_INJECTION_JDBC"/>
+  </Match>
+
+</FindBugsFilter>

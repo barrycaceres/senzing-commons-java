@@ -124,7 +124,9 @@ public class SemanticVersion implements Comparable<SemanticVersion>
             // set the version strings
             this.versionString = buildVersionString(this.versionParts);
             this.normalizedString = buildVersionString(normalized);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
+            // nothing above throws a checked exception; the failures this
+            // guards against (parse, index, null) are all unchecked
             throw new IllegalArgumentException(
                 "Invalid semantic version string: " + versionString);
         }

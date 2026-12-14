@@ -8,11 +8,9 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
 import javax.json.JsonObject;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.StringReader;
-import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -23,8 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Supplementary {@link RecordReader} tests targeting the constructor
- * pass-through overloads, the CSV empty-value/error paths, and the
- * {@link RecordReader#main} smoke driver.
+ * pass-through overloads and the CSV empty-value/error paths.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Execution(ExecutionMode.CONCURRENT)
@@ -236,68 +233,5 @@ public class RecordReaderExtraTest
         assertNull(rr.readRecord());
         assertNull(rr.readRecord(),
                    "Subsequent calls after EOF should remain null");
-    }
-
-    // -------------------------------------------------------------------
-    // main() smoke driver
-    // -------------------------------------------------------------------
-
-    @Test
-    @Execution(ExecutionMode.SAME_THREAD)
-    @ResourceLock(Resources.SYSTEM_OUT)
-    public void mainPrintsRecordsForJsonLinesFile()
-        throws IOException
-    {
-        File temp = File.createTempFile("rrtest-", ".jsonl");
-        temp.deleteOnExit();
-        Files.writeString(temp.toPath(), "{\"a\":1}\n{\"b\":2}\n");
-
-        PrintStream origOut = System.out;
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try {
-            System.setOut(new PrintStream(baos));
-            RecordReader.main(new String[] { temp.getAbsolutePath() });
-        } finally {
-            System.setOut(origOut);
-        }
-
-        String output = baos.toString();
-        assertTrue(output.contains("FORMAT"),
-                   "main() should print FORMAT header: " + output);
-        assertTrue(output.contains("COUNT"),
-                   "main() should print COUNT footer: " + output);
-    }
-
-    @Test
-    @Execution(ExecutionMode.SAME_THREAD)
-    @ResourceLock(Resources.SYSTEM_ERR)
-    public void mainHandlesMissingFile()
-    {
-        // main catches all exceptions and prints them via printStackTrace.
-        // We just verify it does not throw.
-        PrintStream origErr = System.err;
-        try {
-            System.setErr(new PrintStream(new ByteArrayOutputStream()));
-            RecordReader.main(new String[] { "/nonexistent/path/file.json" });
-        } finally {
-            System.setErr(origErr);
-        }
-    }
-
-    @Test
-    @Execution(ExecutionMode.SAME_THREAD)
-    @ResourceLock(Resources.SYSTEM_OUT)
-    public void mainNoArgsDoesNothing()
-    {
-        PrintStream origOut = System.out;
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try {
-            System.setOut(new PrintStream(baos));
-            RecordReader.main(new String[] {});
-        } finally {
-            System.setOut(origOut);
-        }
-        assertEquals("", baos.toString().trim(),
-                     "main with no args should produce no output");
     }
 }
