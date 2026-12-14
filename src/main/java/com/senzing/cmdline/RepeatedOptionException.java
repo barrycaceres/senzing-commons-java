@@ -32,7 +32,9 @@ public class RepeatedOptionException extends CommandLineException
     {
         super(buildErrorMessage(option, flags));
         this.option = option;
-        this.flags = (flags == null) ? Set.of() : Set.copyOf(flags);
+        // no null check: buildErrorMessage() above iterates flags, so a
+        // null argument has already thrown by the time we get here
+        this.flags = Set.copyOf(flags);
     }
 
     /**

@@ -280,7 +280,8 @@ public class SQLiteConnector implements Connector
             }
         } catch (SQLException e) {
             statement = SQLUtilities.close(statement);
-            conn = SQLUtilities.close(conn);
+            // not assigned back: we rethrow, so the value is never read
+            SQLUtilities.close(conn);
             throw e;
         } finally {
             statement = SQLUtilities.close(statement);
