@@ -77,7 +77,7 @@
     <dependency>
       <groupId>io.zonky.test</groupId>
       <artifactId>embedded-postgres</artifactId>
-      <version>2.2.2</version>
+      <version>2.2.3</version>
       <scope>test</scope>
     </dependency>
     <!-- ARM64 binaries for Zonky embedded-postgres (not included as transitive dependencies) -->
