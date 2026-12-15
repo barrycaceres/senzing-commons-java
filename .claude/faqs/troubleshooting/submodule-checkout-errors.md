@@ -29,7 +29,7 @@ For fresh clones, prefer one-step initialization:
 
 ```bash
 git clone --recurse-submodules \
-  https://github.com/senzing-garage/senzing-commons-java.git
+  https://github.com/barrycaceres/senzing-commons-java.git
 ```
 
 ## CI / GitHub Actions
