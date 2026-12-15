@@ -32,7 +32,11 @@ jobs:
       # --auto queues the merge behind the required status checks rather
       # than merging immediately, so a failing build still blocks it.
       - name: enable auto merge for patch and minor updates
-        if: ${{ steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor' }}
+        if: >-
+          ${{ steps.metadata.outputs.update-type ==
+          'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type ==
+          'version-update:semver-minor' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
@@ -42,8 +46,11 @@ jobs:
           gh pr merge --auto --squash "$PR_URL"
 
       - name: report major updates left for manual handling
-        if: ${{ steps.metadata.outputs.update-type == 'version-update:semver-major' }}
+        if: >-
+          ${{ steps.metadata.outputs.update-type ==
+          'version-update:semver-major' }}
         env:
           UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
         run: |
-          echo "[INFO] ${UPDATE_TYPE} is never auto-merged; handle this one manually."
+          echo "[INFO] ${UPDATE_TYPE} is never auto-merged."
+          echo "[INFO] Handle this pull request manually."

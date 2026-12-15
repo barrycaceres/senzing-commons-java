@@ -49,7 +49,6 @@ jobs:
         run: |
           mvn clean install -Pcheckstyle,jacoco,spotbugs -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
 
-
   sdk-versions:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -127,4 +126,3 @@ jobs:
 
           print(f"{name} ran against a real installation ({len(cases)} case(s))")
           PY
-
