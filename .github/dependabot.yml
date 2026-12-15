@@ -3,7 +3,7 @@ version: 2
 updates:
   - package-ecosystem: "github-actions"
     assignees:
-      - "kernelsam"
+      - "barrycaceres"
     cooldown:
       default-days: 21
       exclude:
@@ -16,6 +16,8 @@ updates:
     schedule:
       interval: "daily"
   - package-ecosystem: "maven"
+    assignees:
+      - "barrycaceres"
     cooldown:
       default-days: 21
     directory: "/"

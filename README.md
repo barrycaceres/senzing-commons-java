@@ -39,13 +39,13 @@ The submodule must be initialized before the build will work — a plain
 Either clone with submodules in one step:
 
 ```console
-git clone --recurse-submodules https://github.com/senzing-garage/senzing-commons-java.git
+git clone --recurse-submodules https://github.com/barrycaceres/senzing-commons-java.git
 ```
 
 Or initialize after a plain clone:
 
 ```console
-git clone https://github.com/senzing-garage/senzing-commons-java.git
+git clone https://github.com/barrycaceres/senzing-commons-java.git
 cd senzing-commons-java
 git submodule update --init --recursive
 ```
