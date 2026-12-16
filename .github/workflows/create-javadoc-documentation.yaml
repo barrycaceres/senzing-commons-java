@@ -1,0 +1,45 @@
+name: Create javadoc documentation
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+      - "[0-9]+.[0-9]+.[0-9]+-[a-z]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  docs:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: actions/setup-java@v6.3.0
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      # Unlike the sibling SDK repositories, this one builds without a
+      # Senzing runtime -- maven-linux installs the SDK only for the
+      # separate SzInstallLocations check, not for the build itself.
+      # Tests are skipped because javadoc does not depend on them.
+      - name: Build with Maven
+        run: |
+          mvn clean install -DskipTests -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+          mvn javadoc:javadoc -B -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=warn
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4.1.0
+        with:
+          publish_branch: gh-pages
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: target/reports/apidocs/
+          force_orphan: true
