@@ -12,30 +12,16 @@ There are a number of ways you can contribute:
 1. [Reporting bugs](#bug-reporting)
 1. [Contributing code or documentation](#contributing-code-or-documentation)
 
-## License Agreements
+## License
 
-If your contribution modifies the git repository, the following agreements must be established.
+This repository is licensed under the Apache License, Version 2.0, as stated
+in the [LICENSE](LICENSE) file.
 
-*Note:*  License agreements are only needed for adding, modifying, and deleting artifacts kept within the repository.
-In simple terms, license agreements are needed before pull requests can be accepted.
-A license agreement is not needed for submitting feature request, bug reporting, or other project management.
+By submitting a contribution, you agree that it is your own work, that you
+have the right to submit it, and that it is licensed under the same Apache
+License, Version 2.0 that covers this repository.
 
-### Individual Contributor License Agreement
-
-In order to contribute to this repository, an
-[Individual Contributor License Agreement (ICLA)](.github/senzing-individual-contributor-license-agreement.pdf)
-must be completed, submitted and accepted.
-
-### Corporate Contributor License Agreement
-
-If the contribution to this repository is on behalf of a company, a
-[Corporate Contributor License Agreement (CCLA)](.github/senzing-corporate-contributor-license-agreement.pdf)
-must also be completed, submitted and accepted.
-
-### Project License Agreement
-
-The license agreement for this repository is stated in the
-[LICENSE](LICENSE) file.
+No separate contributor license agreement is required.
 
 ## Questions
 
@@ -60,7 +46,7 @@ Choose "Feature request".
 
 All bug reports are "GitHub issues".
 Before reporting on a bug, check to see if it has
-[already been reported](https://github.com/search?q=+is%3Aissue+user%3Asenzing).
+[already been reported](https://github.com/barrycaceres/senzing-commons-java/issues).
 To report a bug, create a
 [GitHub issue](https://help.github.com/articles/creating-an-issue/)
 in this repository.
@@ -70,9 +56,8 @@ Choose "Bug report".
 
 ## Contributing code or documentation
 
-To contribute code or documentation to the repository, you must have
-[License Agreements](#license-agreements) in place.
-This needs to be complete before a [Pull Request](#pull-requests) can be accepted.
+Contributions of code and documentation are welcome, under the terms
+described in [License](#license).
 
 ### Setting up a development environment
 
@@ -82,7 +67,7 @@ These variables may be modified, but do not need to be modified.
 The variables are used throughout the installation procedure.
 
 ```console
-export GIT_ACCOUNT=senzing
+export GIT_ACCOUNT=barrycaceres
 export GIT_REPOSITORY=senzing-commons-java
 ```
 
@@ -121,4 +106,4 @@ Follow GitHub's
 or
 [Creating a pull request from a fork](https://help.github.com/articles/creating-a-pull-request-from-a-fork/) instructions.
 
-Accepting pull requests will be at the discretion of Senzing, Inc. and the repository owner(s).
+Accepting pull requests is at the discretion of the repository owner.
