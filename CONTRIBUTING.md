@@ -25,12 +25,12 @@ No separate contributor license agreement is required.
 
 ## Questions
 
-Please do not use the GitHub issue tracker to submit questions.
+Open a [GitHub issue](https://github.com/barrycaceres/senzing-commons-java/issues)
+and describe what you are trying to do. Questions are welcome in the issue
+tracker; there is no separate support channel for this repository.
 
-TODO: Instead, use ???
-
-1. ??? Slack ???
-1. ??? stackoverflow.com ???
+If your question is about Senzing itself rather than this library, start with
+the [Senzing documentation](https://docs.senzing.com/).
 
 ## Feature Requests
 
@@ -92,11 +92,46 @@ cd ${GIT_REPOSITORY_DIR}
 
 ### Coding conventions
 
-TODO:
+Java in this repository follows the shared
+[`java-coding-standards`](https://github.com/senzing-garage/java-coding-standards),
+pinned as the `.java-coding-standards` submodule. The headline rules are an
+80-character line limit, Allman braces for type and method declarations,
+same-line braces for control flow, and javadoc reflowed to fill the line.
+
+Apply them as you write rather than reformatting afterwards. The canonical
+formatter is in the submodule and accepts files or directories:
+
+```console
+python3 .java-coding-standards/tooling/scripts/format_file.py src/main/java
+```
+
+Checkstyle enforces the same rules and must pass before a pull request is
+opened:
+
+```console
+mvn -Pcheckstyle validate
+```
 
 ### Testing
 
-TODO:
+Tests use JUnit Jupiter and run with Maven:
+
+```console
+mvn test                       # everything
+mvn test -Dtest=ClassName      # one class
+mvn test -Dtest=ClassName#method
+```
+
+Surefire runs test classes in parallel, so a test must not depend on another
+test's state or on the order in which classes run.
+
+Two patterns matter if you touch environment variables or standard output.
+Use `system-stubs-jupiter` programmatically at the method level rather than as
+an annotation, and mark any test that redirects `System.out` or `System.err`
+with `@Execution(ExecutionMode.SAME_THREAD)` plus the relevant
+`@ResourceLock` -- those streams are JVM-wide, so concurrent redirects race.
+Where both locks are needed, declare `SYSTEM_OUT` before `SYSTEM_ERR` so the
+ordering is consistent across the codebase and cannot deadlock.
 
 ### Pull Requests
 

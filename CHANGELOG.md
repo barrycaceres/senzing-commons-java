@@ -8,6 +8,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.7] - 2026-12-18
+
+### Changed in 4.0.7
+
+No source changes. This release republishes the project metadata after the
+repository moved to a new home, and ships the infrastructure changes that
+accompanied the move.
+
+- **The published POM now names the correct repository.** The 4.0.6 POM on
+  Maven Central still pointed `<url>` and all three `<scm>` entries at
+  `senzing-garage/senzing-commons-java`, over `http`. They now name
+  `barrycaceres/senzing-commons-java` over `https`, so the links on the
+  artifact's Central page resolve.
+- **The vestigial `<distributionManagement>` block is gone.** It named the
+  legacy Sonatype staging endpoints at `s01.oss.sonatype.org`, which have not published
+  this artifact since `central-publishing-maven-plugin` took over `deploy` as
+  a build extension. It was inert but misleading to anyone reading the POM.
+- `<waitMaxTime>7200</waitMaxTime>` added to that plugin. The 4.0.6 deploy
+  reported `BUILD FAILURE` when the default poll expired while Central was
+  still publishing, and the artifact appeared hours later regardless.
+- **Javadoc is now published** to <https://barrycaceres.github.io/senzing-commons-java/>
+  on each release tag. Previously the API documentation existed only inside
+  the sources jar.
+- `CONTRIBUTING.md` no longer requires a Senzing contributor license
+  agreement. The repository is Apache 2.0 and contributions are accepted on
+  the same terms, with no separate paperwork. Its three `TODO` placeholders
+  are also filled in: where to ask questions, the coding conventions, and how
+  to run the tests.
+- Workflow maintenance: four organization-process workflows removed, Slack
+  notifications removed, Dependabot auto-merge replaced with a local
+  token-free workflow, and `max-parallel: 2` applied to the macOS matrix,
+  which is capacity constrained and had been dropping jobs.
+
 ## [4.0.6] - 2026-12-11
 
 Security hardening in `TemporaryDataCache`, plus two defects that spotbugs
