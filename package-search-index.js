@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.senzing.cmdline"},{"l":"com.senzing.io"},{"l":"com.senzing.naming"},{"l":"com.senzing.reflect"},{"l":"com.senzing.sql"},{"l":"com.senzing.text"},{"l":"com.senzing.util"}];updateSearchResults();
